@@ -39,12 +39,22 @@ Every organ builds ON the cell engine: the engine's functions are re-exported
 by identity (scheduler.TURN is cell.TURN, router.ROUTE is cell.ROUTE, ...), so
 a broken engine breaks the organ — duplicated cell logic cannot hide. The
 kernel hash is verified at test time against the real kernel.txt.
+
+The kernel migration (stage 4): boot from COLLAPSE. os_core/boot.py is the OS
+entry point — verify_seal() reads the real kernel.txt (9 lines, 217 bytes,
+sha256 feaa46b4…859b) and raises on ANY mismatch; boot() loads the nine lines
+as the ground and returns a BootRecord carrying the ground and the hash; the
+ground is exposed via boot only; a gate flag, set only by boot(), refuses
+every process until the seal passes. The boot battery is the new test class
+BootKernelMigrationTest.
 """
 
 import ast
 import hashlib
+import importlib
 import inspect
 import sys
+import tempfile
 from pathlib import Path
 
 _HERE = str(Path(__file__).resolve().parent)
@@ -65,6 +75,7 @@ import router     # noqa: E402
 import audit      # noqa: E402
 import ledger     # noqa: E402
 import attest     # noqa: E402
+import boot       # noqa: E402
 
 KERNEL = Path(_PARENT) / "kernel.txt"
 
@@ -78,6 +89,18 @@ def _expect_raise(fn, exc, message):
     except exc:
         return
     raise AssertionError(message)
+
+
+def _expect_boot_failure(fn, needle):
+    """The kernel is a failure, never a warning: fn() must raise
+    boot.BootRefused and name ``needle`` (the mismatch)."""
+    try:
+        fn()
+    except boot.BootRefused as error:
+        assert needle in str(error), (
+            "the boot failure should name {!r}; got: {}".format(needle, error))
+        return
+    raise AssertionError("expected BootRefused naming {!r}".format(needle))
 
 
 def _finding(findings, code, needle):
@@ -671,6 +694,175 @@ def test_kernel_nine_lines_hash_verified():
 
 
 # ---------------------------------------------------------------------------
+# Stage 4 — the kernel migration: boot from COLLAPSE (a new test class).
+# ---------------------------------------------------------------------------
+class BootKernelMigrationTest:
+    """Stage 4 of the OS roadmap (OS-ROADMAP.md) — the kernel migration:
+    boot from COLLAPSE. The seal is verified at startup, not by discipline.
+
+      verify_seal(path) — the REAL kernel.txt: exactly 9 lines, exactly 217
+                          bytes, sha256 feaa46b4…859b; ANY mismatch raises
+                          boot.BootRefused — a tampered kernel is a failure,
+                          never a warning; no network, no keys.
+      boot(path)        — the OS entry point: verify the seal, then load the
+                          nine lines as the ground state; returns a
+                          BootRecord carrying the ground (the nine lines,
+                          verbatim) and the hash. The ground is exposed via
+                          boot ONLY.
+      COLLAPSE is boot  — the ground collapses to the nine lines by identity
+                          (cell.COLLAPSE); every organ state, from any depth,
+                          returns to the same ground.
+      the gate          — a flag set ONLY by boot(); no process starts
+                          without the seal passing.
+    """
+
+    def test_correct_kernel_boots(self):
+        # the real kernel.txt verifies: 9 lines, 217 bytes, feaa46b4…859b
+        digest = boot.verify_seal(KERNEL)
+        assert digest == boot.BOOT_SEAL == CODEX_HASH
+        record = boot.boot(KERNEL)
+        assert isinstance(record, boot.BootRecord)
+        assert len(record.ground) == 9
+        assert record.ground == tuple(CODEX)
+        assert record.hash == boot.BOOT_SEAL
+        # the ground is the kernel, verbatim: rejoining the nine lines
+        # reproduces kernel.txt byte-for-byte (217 bytes, trailing newline)
+        kernel_bytes = KERNEL.read_bytes()
+        assert len(kernel_bytes) == 217
+        assert ("\n".join(record.ground) + "\n").encode("utf-8") == kernel_bytes
+        print("PASS  boot_correct_kernel_boots       — kernel.txt verifies (9 lines, 217 bytes, feaa46b4…859b); the record carries the ground + hash")
+
+    def test_one_byte_tampered_kernel_raises_hash_mismatch_named(self):
+        kernel_bytes = KERNEL.read_bytes()
+        tampered = b"0" + kernel_bytes[1:]      # one byte flipped: still 217 bytes, 9 lines
+        assert len(tampered) == 217
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "kernel.txt"
+            path.write_bytes(tampered)
+            _expect_boot_failure(lambda: boot.verify_seal(path), "hash mismatch")
+            _expect_boot_failure(lambda: boot.boot(path), "hash mismatch")
+        print("PASS  boot_one_byte_tampered_hash    — one flipped byte raises BootRefused naming the hash mismatch")
+
+    def test_missing_kernel_file_raises(self):
+        with tempfile.TemporaryDirectory() as td:
+            missing = Path(td) / "no-kernel.txt"
+            _expect_boot_failure(lambda: boot.verify_seal(missing), "missing")
+            _expect_boot_failure(lambda: boot.boot(missing), "missing")
+        print("PASS  boot_missing_kernel_raises     — a missing kernel raises BootRefused (no boot without the seal)")
+
+    def test_truncated_kernel_raises_not_217_bytes(self):
+        kernel_bytes = KERNEL.read_bytes()
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "kernel.txt"
+            # truncated: not 217 bytes
+            path.write_bytes(kernel_bytes[:100])
+            _expect_boot_failure(lambda: boot.verify_seal(path), "217")
+            _expect_boot_failure(lambda: boot.boot(path), "217")
+            # 217 bytes but 8 lines: the line count is part of the seal
+            merged = kernel_bytes.replace(b"\n", b" ", 1)
+            assert len(merged) == 217
+            path.write_bytes(merged)
+            _expect_boot_failure(lambda: boot.verify_seal(path), "9 lines")
+        print("PASS  boot_truncated_kernel_raises   — not 217 bytes raises; a wrong line count (217 bytes, 8 lines) raises too")
+
+    def test_boot_record_collapses_to_the_nine_lines_identity(self):
+        record = boot.boot(KERNEL)
+        ground = list(record.ground)
+        assert ground == CODEX
+        # COLLAPSE is boot: the ground collapses to the nine lines by identity
+        assert COLLAPSE(record.ground) == ground
+        assert COLLAPSE(record.ground) == list(record.ground)
+        # every organ state, from any depth, returns to the same ground
+        assert COLLAPSE(ROOT) == ground
+        assert COLLAPSE(GENERATE(ROOT, 5)) == ground
+        os_cell = _os_cell()
+        log = attest.AttestationLog()
+        turned = scheduler.run("q0", os_cell, log=log)
+        block = ledger.Block(level=0)
+        for corner, value in (("NW", "GROWTH"), ("NE", "QUALITY"),
+                              ("SW", "POWER"), ("SE", "VALUE")):
+            block.write(corner, value)
+        block.attest(turned)
+        assert COLLAPSE((turned, block, log.records, GENERATE(ROOT, 3))) == ground
+        assert COLLAPSE(object()) == ground
+        print("PASS  boot_record_collapses_identity — COLLAPSE(ground) is the identity; every organ state at any depth returns to the nine lines")
+
+    def test_gate_blocks_organ_use_before_boot(self):
+        # a fresh boot module: the gate starts CLOSED — boot() alone opens it
+        importlib.reload(boot)
+        assert boot.is_verified() is False
+        _expect_raise(boot.require_boot, boot.BootRefused,
+                      "no process starts without the seal passing")
+        # a failed boot (tampered kernel) never opens the gate
+        kernel_bytes = KERNEL.read_bytes()
+        with tempfile.TemporaryDirectory() as td:
+            bad = Path(td) / "kernel.txt"
+            bad.write_bytes(b"0" + kernel_bytes[1:])
+            _expect_raise(lambda: boot.boot(bad), boot.BootRefused, "hash mismatch")
+        assert boot.is_verified() is False
+        _expect_raise(boot.require_boot, boot.BootRefused,
+                      "the gate stays closed after a failed boot")
+        # the seal passes → the gate opens, and only boot() could open it
+        record = boot.boot(KERNEL)
+        assert boot.is_verified() is True
+        boot.require_boot()                       # no raise — the seal passed
+        # the organs run behind the open gate: one turn through the OS core
+        os_cell = _os_cell()
+        log = attest.AttestationLog()
+        turned = scheduler.run("q0", os_cell, log=log)
+        assert turned == ("q0::GROWTH::QUALITY::POWER::VALUE", "attested")
+        artifact = _clean_artifact()
+        artifact["record"] = turned
+        artifact["return_question"] = turned[0]
+        assert audit.validate(artifact) == "PASS"
+        block = ledger.Block(level=0, center=log)
+        for corner, value in (("NW", "GROWTH"), ("NE", "QUALITY"),
+                              ("SW", "POWER"), ("SE", "VALUE")):
+            block.write(corner, value)
+        block.attest(turned)
+        assert block.occupancy() == 5
+        assert COLLAPSE(block) == list(record.ground)
+        print("PASS  boot_gate_blocks_before_boot   — no process starts without the seal; the gate opens only via boot(); organs run after")
+
+    def test_ground_exposed_via_boot_only(self):
+        # no organ reads the kernel or holds the nine lines: the ground is
+        # exposed via boot() ONLY
+        for module in (scheduler, router, audit, ledger, attest):
+            source = inspect.getsource(module)
+            assert "kernel.txt" not in source, (
+                "{} reads the kernel file directly".format(module.__name__))
+            assert "CODEX" not in source, (
+                "{} holds the nine lines itself".format(module.__name__))
+            assert "def COLLAPSE" not in source, (
+                "{} re-implements COLLAPSE".format(module.__name__))
+        # and boot is the only door: verify_seal + boot, with the BootRecord
+        # as the sole carrier of the ground, and the gate in front of it
+        source = inspect.getsource(boot)
+        assert "def verify_seal" in source
+        assert "def boot" in source
+        assert "def require_boot" in source
+        assert "_VERIFIED" in source
+        print("PASS  boot_ground_exposed_via_boot    — the organs never import the kernel; the ground travels only in the BootRecord")
+
+    def test_determinism_two_boots_byte_identical(self):
+        first = boot.boot(KERNEL)
+        second = boot.boot(KERNEL)
+        assert first == second
+        assert first.ground == second.ground
+        assert first.hash == second.hash
+        assert repr(first).encode("utf-8") == repr(second).encode("utf-8")
+        assert boot.verify_seal(KERNEL) == boot.verify_seal(KERNEL)
+        print("PASS  boot_determinism_byte_identical — two boots return byte-identical records")
+
+
+def _boot_suite_tests():
+    """Stage 4 — the boot test class, one falsifiable claim per method."""
+    suite = BootKernelMigrationTest()
+    return [getattr(suite, name) for name in sorted(
+        name for name in dir(suite) if name.startswith("test_"))]
+
+
+# ---------------------------------------------------------------------------
 # The end-to-end — one question through the whole OS core.
 # ---------------------------------------------------------------------------
 def test_end_to_end_one_question_through_the_os_core():
@@ -744,11 +936,12 @@ def test_end_to_end_one_question_through_the_os_core():
 def test_stdlib_only():
     local = {
         "cell", "axis", "canon", "decoder",
-        "scheduler", "router", "audit", "ledger", "attest", "os_core_test",
+        "scheduler", "router", "audit", "ledger", "attest", "boot",
+        "os_core_test",
     }
     here = Path(__file__).resolve().parent
     for filename in ("scheduler.py", "router.py", "audit.py", "ledger.py",
-                     "attest.py", "os_core_test.py"):
+                     "attest.py", "boot.py", "os_core_test.py"):
         path = here / filename
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
@@ -782,6 +975,10 @@ def main():
         test_attest_axis_vocabulary_five_throughlines_five_points,
         test_determinism_two_runs_byte_identical,
         test_kernel_nine_lines_hash_verified,
+    ]
+    # stage 4 — the kernel migration battery (the new test class)
+    tests += _boot_suite_tests()
+    tests += [
         test_end_to_end_one_question_through_the_os_core,
         test_stdlib_only,
     ]
