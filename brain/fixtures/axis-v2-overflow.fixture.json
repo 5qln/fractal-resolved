@@ -1,0 +1,141 @@
+{
+  "format": "5qln-signature-axis",
+  "schema_version": 2,
+  "codex_sha256": "feaa46b4147d4e023cdd3fd59c051d063e8ec654ee7b38a481dcd5e4c781859b",
+  "created_at": "",
+  "updated_at": "",
+  "migrations_applied": [],
+  "attestation": {
+    "resonance_claimed": false,
+    "inf0_claimed": false,
+    "concluded": false,
+    "content_stored": false,
+    "claims": "none"
+  },
+  "threads": {
+    "inward": {
+      "spins": 0,
+      "zooms": 0,
+      "accepted": 0,
+      "last_scale": 0,
+      "best_score": null,
+      "last_score": null
+    },
+    "outward": {
+      "spins": 0,
+      "zooms": 0,
+      "accepted": 0,
+      "last_scale": 0,
+      "best_score": null,
+      "last_score": null
+    }
+  },
+  "throughlines": {
+    "every_item_ends_in_a_question": {
+      "holds": true,
+      "spins_seen": 0,
+      "broken_at": null
+    },
+    "monotone_non_worsening": {
+      "holds": true,
+      "spins_seen": 0,
+      "broken_at": null
+    },
+    "l3_guard_clean": {
+      "holds": true,
+      "spins_seen": 0,
+      "broken_at": null
+    },
+    "never_concludes": {
+      "holds": true,
+      "spins_seen": 0,
+      "broken_at": null
+    },
+    "questions_pairwise_distinct": {
+      "holds": true,
+      "spins_seen": 0,
+      "broken_at": null
+    }
+  },
+  "source_ratios": {
+    "emergent": 0,
+    "mechanical": 0,
+    "unclassified": 0,
+    "emergent_ratio": null
+  },
+  "open_decisions": [
+    { "token": 1001, "spins": 1 },
+    { "token": 1002, "spins": 1 },
+    { "token": 1003, "spins": 1 },
+    { "token": 1004, "spins": 1 },
+    { "token": 1005, "spins": 1 },
+    { "token": 1006, "spins": 1 },
+    { "token": 1007, "spins": 1 },
+    { "token": 1008, "spins": 1 },
+    { "token": 1009, "spins": 1 },
+    { "token": 1010, "spins": 1 },
+    { "token": 1011, "spins": 1 },
+    { "token": 1012, "spins": 1 },
+    { "token": 1013, "spins": 1 },
+    { "token": 1014, "spins": 1 },
+    { "token": 1015, "spins": 1 },
+    { "token": 1016, "spins": 1 },
+    { "token": 1017, "spins": 1 },
+    { "token": 1018, "spins": 1 },
+    { "token": 1019, "spins": 1 },
+    { "token": 1020, "spins": 1 },
+    { "token": 1021, "spins": 1 },
+    { "token": 1022, "spins": 1 },
+    { "token": 1023, "spins": 1 },
+    { "token": 1024, "spins": 1 },
+    { "token": 1025, "spins": 1 },
+    { "token": 1026, "spins": 1 },
+    { "token": 1027, "spins": 1 },
+    { "token": 1028, "spins": 1 },
+    { "token": 1029, "spins": 1 },
+    { "token": 1030, "spins": 1 },
+    { "token": 1031, "spins": 1 },
+    { "token": 1032, "spins": 1 },
+    { "token": 1033, "spins": 1 },
+    { "token": 1034, "spins": 1 },
+    { "token": 1035, "spins": 1 },
+    { "token": 1036, "spins": 1 },
+    { "token": 1037, "spins": 1 },
+    { "token": 1038, "spins": 1 },
+    { "token": 1039, "spins": 1 },
+    { "token": 1040, "spins": 1 },
+    { "token": 1041, "spins": 1 },
+    { "token": 1042, "spins": 1 },
+    { "token": 1043, "spins": 1 },
+    { "token": 1044, "spins": 1 },
+    { "token": 1045, "spins": 1 },
+    { "token": 1046, "spins": 1 },
+    { "token": 1047, "spins": 1 },
+    { "token": 1048, "spins": 1 },
+    { "token": 1049, "spins": 1 },
+    { "token": 1050, "spins": 1 },
+    { "token": 1051, "spins": 1 },
+    { "token": 1052, "spins": 1 },
+    { "token": 1053, "spins": 1 },
+    { "token": 1054, "spins": 1 },
+    { "token": 1055, "spins": 1 },
+    { "token": 1056, "spins": 1 },
+    { "token": 1057, "spins": 1 },
+    { "token": 1058, "spins": 1 },
+    { "token": 1059, "spins": 1 },
+    { "token": 1060, "spins": 1 },
+    { "token": 1061, "spins": 1 },
+    { "token": 1062, "spins": 1 },
+    { "token": 1063, "spins": 1 },
+    { "token": 1064, "spins": 1 },
+    { "token": 1065, "spins": 1 }
+  ],
+  "spins": {
+    "total": 0,
+    "accepted": 0,
+    "rejected": 0,
+    "corrupt": 0,
+    "trail": []
+  },
+  "state_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+}

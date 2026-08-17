@@ -31,6 +31,7 @@ This repository is that law, made to run: an engine of movement, not content. It
 ```bash
 python3 cell_test.py   # 22 tests — all must pass
 python3 tests.py       # the predecessor's 7 honest tests, untouched — the migration's witness
+PYTHONPATH=brain:brain/algo python3 os_core/os_core_test.py   # the five organs — 15 tests
 ```
 
 Stdlib only. Deterministic: same input, same output. No network, no keys.
@@ -47,12 +48,28 @@ Stdlib only. Deterministic: same input, same output. No network, no keys.
 
 The pentagon engine (`5qln/tdm-5f`) is not deleted — it is a level below the cell. Its tests stay green here as the migration's honesty check.
 
+## The OS core — one cell, five organs
+
+`os_core/` is the 5QLN OS core: the engine grown into its five organs. Every organ builds **on** the engine by identity — no duplicated cell logic.
+
+| Organ | Position | Contract |
+|---|---|---|
+| `attest.py` | · the center | append-only attestation; never payloads, never ∞0; `CenterRefused`; the axis vocabulary (familiarity without retrieval; keyword overlap is not recognition) |
+| `scheduler.py` | NW — growth | `TURN`: question → GROWTH → QUALITY → POWER → VALUE → CENTER; the center attests and never answers; no sixth state |
+| `router.py` | NE — the way | `ROUTE`: all corner paths through the center; diameter 2; 2ℓ + 2 across levels; no lateral edges |
+| `audit.py` | SE — the trace | `VALIDATE`: primitives, occupancy 5 of 9, scale ×3, center paths; the corruption codex L1–L4, V∅ mapped to concrete violations |
+| `ledger.py` | SW — the ground | blocks of nine slots, five written, four open that refuse every write; append-only center log; TRIANGLE consensus, PYRAMID finality |
+
+The brain (`brain/`) is the memory organ — the reference implementation of the deployed 5qln-brain; its axis is the attestation vocabulary. The OS roadmap (seven stages) lives in the wiki: `fractal dialog/the-one-fractal/OS-ROADMAP.md`.
+
 ## Layout
 
 - `cell.py` — the engine: `GENERATE`, `TURN`, `TRIANGLE`, `PYRAMID`, `ROUTE`, `VALIDATE`, `DEPOSIT`, `COLLAPSE`, `CenterRefused`, unwritable open slots.
 - `cell_test.py` — the falsifiable battery (22 tests): the Five Tests of the audit, the fixed points, the occupancy, the hops, the determinism, the hash-verified collapse.
 - `kernel.txt` — the nine lines, 217 bytes, sha256 `feaa46b4…859b`. Held verbatim.
 - `pentagon.py` + `tests.py` — the predecessor, untouched: the migration's witness.
+- `os_core/` — the five organs + their 15-test battery + the organ→position table.
+- `brain/` — the memory organ (axis, reference implementation) and its `algo/` dependency.
 - `brain-align/` — additive patch specs for the signature axis (the brain): five throughlines = the five points; open decisions = reserved, never written; `axis.json` never rewritten.
 - `INTENT.md` — the intention behind this artifact, and the law by which it grows.
 

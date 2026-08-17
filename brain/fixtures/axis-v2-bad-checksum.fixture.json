@@ -1,0 +1,75 @@
+{
+  "format": "5qln-signature-axis",
+  "schema_version": 2,
+  "codex_sha256": "feaa46b4147d4e023cdd3fd59c051d063e8ec654ee7b38a481dcd5e4c781859b",
+  "created_at": "",
+  "updated_at": "",
+  "migrations_applied": [],
+  "attestation": {
+    "resonance_claimed": false,
+    "inf0_claimed": false,
+    "concluded": false,
+    "content_stored": false,
+    "claims": "none"
+  },
+  "threads": {
+    "inward": {
+      "spins": 0,
+      "zooms": 0,
+      "accepted": 0,
+      "last_scale": 0,
+      "best_score": null,
+      "last_score": null
+    },
+    "outward": {
+      "spins": 0,
+      "zooms": 0,
+      "accepted": 0,
+      "last_scale": 0,
+      "best_score": null,
+      "last_score": null
+    }
+  },
+  "throughlines": {
+    "every_item_ends_in_a_question": {
+      "holds": true,
+      "spins_seen": 0,
+      "broken_at": null
+    },
+    "monotone_non_worsening": {
+      "holds": true,
+      "spins_seen": 0,
+      "broken_at": null
+    },
+    "l3_guard_clean": {
+      "holds": true,
+      "spins_seen": 0,
+      "broken_at": null
+    },
+    "never_concludes": {
+      "holds": true,
+      "spins_seen": 0,
+      "broken_at": null
+    },
+    "questions_pairwise_distinct": {
+      "holds": true,
+      "spins_seen": 0,
+      "broken_at": null
+    }
+  },
+  "source_ratios": {
+    "emergent": 0,
+    "mechanical": 0,
+    "unclassified": 0,
+    "emergent_ratio": null
+  },
+  "open_decisions": [],
+  "spins": {
+    "total": 0,
+    "accepted": 0,
+    "rejected": 0,
+    "corrupt": 0,
+    "trail": []
+  },
+  "state_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+}
